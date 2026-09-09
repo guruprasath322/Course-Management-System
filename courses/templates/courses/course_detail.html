@@ -1,0 +1,45 @@
+{% extends 'courses/base.html' %}
+
+{% block title %}{{ course.title }}{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm">
+    <div class="card-body p-4">
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-3">
+            <div>
+                <h1 class="h2 mb-2">{{ course.title }}</h1>
+                <p class="text-muted mb-0">Instructor: {{ course.instructor }}</p>
+            </div>
+            <div>
+                <span class="badge bg-secondary">{{ course.get_category_display }}</span>
+                {% if course.is_active %}
+                    <span class="badge bg-success">Active</span>
+                {% else %}
+                    <span class="badge bg-danger">Inactive</span>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-8">
+                <h5>Description</h5>
+                <p>{{ course.description }}</p>
+            </div>
+            <div class="col-md-4">
+                <div class="border rounded p-3 bg-light">
+                    <p class="mb-2"><strong>Duration:</strong> {{ course.duration_weeks }} weeks</p>
+                    <p class="mb-2"><strong>Price:</strong> ₹{{ course.price }}</p>
+                    <p class="mb-2"><strong>Created:</strong> {{ course.created_at|date:'M d, Y h:i A' }}</p>
+                    <p class="mb-0"><strong>Updated:</strong> {{ course.updated_at|date:'M d, Y h:i A' }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-4 d-flex gap-2 flex-wrap">
+            <a href="{% url 'course_edit' course.pk %}" class="btn btn-warning">Edit</a>
+            <a href="{% url 'course_delete' course.pk %}" class="btn btn-danger">Delete</a>
+            <a href="{% url 'course_list' %}" class="btn btn-secondary">Back to Courses</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
