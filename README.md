@@ -11,6 +11,8 @@ A simple Course Management System web application built with Django and SQLite.
 - Edit existing courses
 - Delete courses with a confirmation page
 - View detailed course information
+- **Course Statistics Dashboard** – at-a-glance metrics (totals, averages, per-category breakdown)
+- **Seed management command** – populate the database with realistic sample data
 - Bootstrap 5 responsive UI
 - Django messages framework for feedback
 - Django admin customization
@@ -26,6 +28,9 @@ course_management_system/
 │   ├── urls.py
 │   └── wsgi.py
 ├── courses/
+│   ├── management/
+│   │   └── commands/
+│   │       └── seed_courses.py   ← NEW: seed sample data
 │   ├── migrations/
 │   │   └── __init__.py
 │   ├── templates/
@@ -34,7 +39,8 @@ course_management_system/
 │   │       ├── course_confirm_delete.html
 │   │       ├── course_detail.html
 │   │       ├── course_form.html
-│   │       └── course_list.html
+│   │       ├── course_list.html
+│   │       └── dashboard.html    ← NEW: statistics dashboard
 │   ├── __init__.py
 │   ├── admin.py
 │   ├── apps.py
@@ -89,7 +95,20 @@ course_management_system/
 6. **Open in browser**
 
    - App homepage: `http://127.0.0.1:8000/`
+   - Dashboard: `http://127.0.0.1:8000/dashboard/`
    - Admin panel: `http://127.0.0.1:8000/admin/`
+
+7. **(Optional) Seed sample courses**
+
+   ```bash
+   python manage.py seed_courses
+   ```
+
+   To wipe existing data before seeding:
+
+   ```bash
+   python manage.py seed_courses --clear
+   ```
 
 ## Model Summary
 

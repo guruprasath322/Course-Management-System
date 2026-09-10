@@ -1,7 +1,7 @@
 from django.contrib import messages
-from django.db.models import Q
+from django.db.models import Avg, Count, Q, Sum
 from django.urls import reverse_lazy
-from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
+from django.views.generic import CreateView, DeleteView, DetailView, ListView, TemplateView, UpdateView
 
 from .forms import CourseForm
 from .models import Course
@@ -86,3 +86,50 @@ class CourseDeleteView(DeleteView):
     def form_valid(self, form):
         messages.success(self.request, 'Course deleted successfully.')
         return super().form_valid(form)
+
+
+class CourseDashboardView(TemplateView):
+    """Aggregated statistics dashboard for all courses."""
+
+    template_name = 'courses/dashboard.html'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+
+        total = Course.objects.count()
+        active = Course.objects.filter(is_active=True).count()
+        inactive = total - active
+
+        # Per-category breakdown: count, total revenue, avg price
+        category_stats = (
+            Course.objects.values('category')
+            .annotate(
+                count=Count('id'),
+                total_revenue=Sum('price'),
+                avg_price=Avg('price'),
+            )
+            .order_by('-count')
+        )
+
+        # Attach human-readable labels
+        category_label_map = dict(Course.CATEGORY_CHOICES)
+        for row in category_stats:
+            row['label'] = category_label_map.get(row['category'], row['category'].title())
+
+        overall_agg = Course.objects.aggregate(
+            total_revenue=Sum('price'),
+            avg_price=Avg('price'),
+            avg_duration=Avg('duration_weeks'),
+        )
+
+        context.update({
+            'total_courses': total,
+            'active_courses': active,
+            'inactive_courses': inactive,
+            'category_stats': list(category_stats),
+            'total_revenue': overall_agg['total_revenue'] or 0,
+            'avg_price': overall_agg['avg_price'] or 0,
+            'avg_duration': overall_agg['avg_duration'] or 0,
+            'recent_courses': Course.objects.filter(is_active=True)[:5],
+        })
+        return context
